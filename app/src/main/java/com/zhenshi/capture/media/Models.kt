@@ -1,5 +1,9 @@
 package com.zhenshi.capture.media
 
+import androidx.annotation.StringRes
+import com.zhenshi.capture.R
+import kotlinx.coroutines.TimeoutCancellationException
+
 sealed interface SignalSource {
     data class UsbDevice(
         val deviceId: Int,
@@ -17,7 +21,7 @@ data class VideoProfile(
     val height: Int,
     val fps: Int,
 ) {
-    val label: String get() = "${width}×${height} · ${fps} 帧/秒"
+    fun label(frameRate: String = "$fps fps"): String = "${width}×${height} · $frameRate"
 
     companion object {
         const val DEFAULT_FPS = 30
@@ -70,7 +74,27 @@ sealed interface ConnectionState {
     data object Idle : ConnectionState
     data object Connecting : ConnectionState
     data object Ready : ConnectionState
-    data class Error(val message: String) : ConnectionState
+
+    /** 第三方错误保留原始信息，应用自己的提示在显示时按当前语言解析。 */
+    data class Error(
+        val message: String?,
+        @param:StringRes val messageRes: Int = R.string.player_error,
+    ) : ConnectionState {
+        constructor(@StringRes messageRes: Int) : this(null, messageRes)
+    }
+}
+
+internal open class MediaOpenException(
+    @param:StringRes val messageRes: Int,
+) : IllegalStateException("Media error (string resource $messageRes)")
+
+internal fun Throwable.toOpenError(
+    @StringRes fallback: Int,
+    @StringRes timeout: Int? = null,
+): ConnectionState.Error = when {
+    this is TimeoutCancellationException && timeout != null -> ConnectionState.Error(timeout)
+    this is MediaOpenException -> ConnectionState.Error(messageRes)
+    else -> ConnectionState.Error(message, fallback)
 }
 
 data class PlaybackSessionState(
@@ -79,8 +103,8 @@ data class PlaybackSessionState(
     val connection: ConnectionState = ConnectionState.Idle,
     /** 网络观看缓冲延迟（ms）；USB 预览不采样。 */
     val measuredLatencyMs: Long? = null,
-    /** 一次性用户提示（如档位回落），展示后应调用 [PlaybackSession.consumeUserMessage]。 */
-    val userMessage: String? = null,
+    /** 档位回落提示，展示后应调用 [PlaybackSession.consumeUserMessage]。 */
+    val fallbackProfile: VideoProfile? = null,
 )
 
 data class UsbOpenResult(

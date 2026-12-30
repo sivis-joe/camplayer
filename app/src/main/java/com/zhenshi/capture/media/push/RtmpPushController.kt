@@ -10,9 +10,11 @@ import com.zhenshi.capture.R
 import com.zhenshi.capture.data.validatePushTargetUrl
 import com.zhenshi.capture.media.BitratePreset
 import com.zhenshi.capture.media.ConnectionState
+import com.zhenshi.capture.media.MediaOpenException
 import com.zhenshi.capture.media.PushSessionState
 import com.zhenshi.capture.media.SignalSource
 import com.zhenshi.capture.media.VideoProfile
+import com.zhenshi.capture.media.toOpenError
 import com.zhenshi.capture.media.usb.UsbCameraController
 import com.zhenshi.capture.media.usb.UsbCaptureMode
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -57,9 +59,11 @@ class RtmpPushController @Inject constructor(
                     .onFailure { error ->
                         Log.e(TAG, "start encode pipeline failed", error)
                         endPushTransport(
-                            error.message?.let { msg ->
-                                PushConnectionErrorMapper.toUserMessage(msg) { context.getString(it) }
-                            } ?: context.getString(R.string.push_error_encode_start),
+                            when {
+                                error is MediaOpenException -> ConnectionState.Error(error.messageRes)
+                                error.message == null -> ConnectionState.Error(R.string.push_error_encode_start)
+                                else -> PushConnectionErrorMapper.toUserError(error.message)
+                            },
                         )
                     }
             }
@@ -67,7 +71,7 @@ class RtmpPushController @Inject constructor(
 
         override fun onConnectionFailed(reason: String) {
             Log.w(TAG, "rtmp connection failed: $reason")
-            endPushTransport(PushConnectionErrorMapper.toUserMessage(reason) { context.getString(it) })
+            endPushTransport(PushConnectionErrorMapper.toUserError(reason))
         }
 
         override fun onNewBitrate(bitrate: Long) = Unit
@@ -78,20 +82,20 @@ class RtmpPushController @Inject constructor(
         }
 
         override fun onAuthError() {
-            endPushTransport(context.getString(R.string.push_error_auth))
+            endPushTransport(ConnectionState.Error(R.string.push_error_auth))
         }
 
         override fun onAuthSuccess() = Unit
     }
 
-    private fun endPushTransport(error: String?) {
+    private fun endPushTransport(error: ConnectionState.Error?) {
         pushScope.launch {
             PushForegroundService.stop(context)
             stopInternal()
             _state.update { current ->
                 when {
                     error != null -> current.copy(
-                        connection = ConnectionState.Error(error),
+                        connection = error,
                         activeTargetName = null,
                     )
                     current.connection is ConnectionState.Error -> current.copy(activeTargetName = null)
@@ -104,8 +108,8 @@ class RtmpPushController @Inject constructor(
         }
     }
 
-    fun abortWithError(message: String) {
-        endPushTransport(message)
+    fun abortWithError(error: ConnectionState.Error) {
+        endPushTransport(error)
     }
 
     fun updateBitrate(preset: BitratePreset) {
@@ -128,9 +132,7 @@ class RtmpPushController @Inject constructor(
             _state.update {
                 it.copy(
                     connection = ConnectionState.Error(
-                        context.getString(
-                            if (blank) R.string.push_error_no_target else R.string.push_error_invalid_url,
-                        ),
+                        if (blank) R.string.push_error_no_target else R.string.push_error_invalid_url,
                     ),
                 )
             }
@@ -142,15 +144,13 @@ class RtmpPushController @Inject constructor(
             is SignalSource.RtmpUrl, is SignalSource.RtspUrl -> {
                 _state.update {
                     it.copy(
-                        connection = ConnectionState.Error(
-                            context.getString(R.string.push_error_network_forward),
-                        ),
+                        connection = ConnectionState.Error(R.string.push_error_network_forward),
                     )
                 }
             }
             null -> {
                 _state.update {
-                    it.copy(connection = ConnectionState.Error(context.getString(R.string.push_error_no_source)))
+                    it.copy(connection = ConnectionState.Error(R.string.push_error_no_source))
                 }
             }
         }
@@ -177,15 +177,13 @@ class RtmpPushController @Inject constructor(
             Log.e(TAG, "open push camera failed deviceId=${source.deviceId}", error)
             _state.update {
                 it.copy(
-                    connection = ConnectionState.Error(
-                        error.message ?: context.getString(R.string.push_error_usb_open),
-                    ),
+                    connection = error.toOpenError(R.string.push_error_usb_open, R.string.usb_push_timeout),
                 )
             }
             return
         }
         openResult.fallbackFrom?.let { from ->
-            Log.w(TAG, "push profile fallback ${from.label} -> ${openResult.profile.label}")
+            Log.w(TAG, "push profile fallback ${from.label()} -> ${openResult.profile.label()}")
         }
 
         val actual = openResult.profile
@@ -214,7 +212,7 @@ class RtmpPushController @Inject constructor(
 
         Log.i(
             TAG,
-            "push connect deviceId=${source.deviceId} ${actual.label} " +
+            "push connect deviceId=${source.deviceId} ${actual.label()} " +
                 "bitrate=${bitrate.bitrateBps} audio=$hasAudio",
         )
         withContext(Dispatchers.IO) {
@@ -223,7 +221,7 @@ class RtmpPushController @Inject constructor(
     }
 
     private fun startPipelineAfterPublish() {
-        val pipe = pipeline ?: error("推流编码管道未就绪")
+        val pipe = pipeline ?: throw MediaOpenException(R.string.push_encoder_not_ready)
         val mic = usbCamera.lastPushMicParams
         if (mic != null && mic.sampleRate > 0 && mic.channelCount > 0) {
             pipe.start(mic.sampleRate, mic.channelCount)

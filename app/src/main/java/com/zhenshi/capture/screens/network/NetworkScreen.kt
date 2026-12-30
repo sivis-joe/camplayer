@@ -54,7 +54,7 @@ fun NetworkScreen(
             label = stringResource(R.string.network_url_label),
             placeholder = stringResource(R.string.network_url_hint),
             isError = state.error != null,
-            supportingText = state.error,
+            supportingText = state.error?.let { stringResource(it) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
             modifier = Modifier.padding(top = 10.dp),
         )

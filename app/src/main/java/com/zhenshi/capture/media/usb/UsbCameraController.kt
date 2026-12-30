@@ -16,6 +16,8 @@ import com.jiangdg.ausbc.camera.bean.CameraRequest
 import com.jiangdg.ausbc.widget.IAspectRatio
 import com.jiangdg.usb.USBMonitor
 import com.zhenshi.capture.BuildConfig
+import com.zhenshi.capture.R
+import com.zhenshi.capture.media.MediaOpenException
 import com.zhenshi.capture.media.SignalSource
 import com.zhenshi.capture.media.UsbOpenResult
 import com.zhenshi.capture.media.VideoProfile
@@ -260,7 +262,7 @@ class UsbCameraController @Inject constructor(
                     if (isSurfaceOrLayoutOpenError(e)) throw e
                 }
             }
-            throw lastError ?: IllegalStateException("USB 打开失败")
+            throw lastError ?: MediaOpenException(R.string.usb_open_failed)
         }
     }
 
@@ -419,9 +421,9 @@ class UsbCameraController @Inject constructor(
         mode: UsbCaptureMode,
     ): OpenOutcome {
         Log.i(TAG, "open start deviceId=${source.deviceId} mode=$mode")
-        val device = findUsbDevice(source.deviceId) ?: error("设备已断开")
+        val device = findUsbDevice(source.deviceId) ?: throw MediaOpenException(R.string.usb_disconnected)
         if (!usbManager.hasPermission(device)) {
-            error("需要 USB 访问权限")
+            throw MediaOpenException(R.string.usb_access_required)
         }
 
         if (surfaceView != null) {
@@ -496,23 +498,14 @@ class UsbCameraController @Inject constructor(
                 stopCameraAwaitClosed()
                 captureMode = UsbCaptureMode.Idle
             }
-            throw IllegalStateException(
-                (e as? kotlinx.coroutines.TimeoutCancellationException)?.let {
-                    if (mode == UsbCaptureMode.Push) {
-                        "USB 推流启动超时，请重新插拔设备后重试"
-                    } else {
-                        "USB 预览启动超时，请重新插拔设备后重试"
-                    }
-                } ?: e.message ?: if (mode == UsbCaptureMode.Push) {
-                    "USB 推流启动失败"
-                } else {
-                    "USB 预览启动失败"
-                },
+            if (e.message != null) throw e
+            throw MediaOpenException(
+                if (mode == UsbCaptureMode.Push) R.string.usb_push_failed else R.string.usb_preview_failed,
             )
         }
 
         if (activeSessionGen != sessionGen || activeCamera !== camera) {
-            error("USB 开流已取消")
+            throw MediaOpenException(R.string.usb_open_cancelled)
         }
 
         previewActive = true
@@ -605,7 +598,9 @@ class UsbCameraController @Inject constructor(
                         Log.e(TAG, "camera ERROR deviceId=$deviceId: $msg")
                     }
                     if (!opened.isCompleted) {
-                        opened.completeExceptionally(IllegalStateException(msg ?: "USB 打开失败"))
+                        opened.completeExceptionally(
+                            msg?.let { IllegalStateException(it) } ?: MediaOpenException(R.string.usb_open_failed),
+                        )
                     }
                 }
                 else -> Unit
@@ -658,11 +653,11 @@ class UsbCameraController @Inject constructor(
             return try {
                 withTimeout(CONNECT_TIMEOUT_MS) { inFlight.await() }
             } catch (_: kotlinx.coroutines.TimeoutCancellationException) {
-                error("USB 设备连接失败，请重新插拔设备后重试")
+                throw MediaOpenException(R.string.usb_connection_failed)
             }
         }
 
-        val device = findUsbDevice(deviceId) ?: error("设备已断开")
+        val device = findUsbDevice(deviceId) ?: throw MediaOpenException(R.string.usb_disconnected)
         ensureClient()
 
         // 已授权直接 openDevice
@@ -682,7 +677,7 @@ class UsbCameraController @Inject constructor(
             Log.i(TAG, "awaitControlBlock connect deviceId=$deviceId attempt=${attempt + 1}")
             if (client?.requestPermission(device) != true) {
                 connectWaiters.remove(deviceId)
-                error("USB 监控未就绪")
+                throw MediaOpenException(R.string.usb_monitor_not_ready)
             }
 
             try {
@@ -690,14 +685,14 @@ class UsbCameraController @Inject constructor(
             } catch (_: kotlinx.coroutines.TimeoutCancellationException) {
                 connectWaiters.remove(deviceId)
                 if (attempt == MAX_CONNECT_ATTEMPTS - 1) {
-                    error("USB 设备连接失败，请重新插拔设备后重试")
+                    throw MediaOpenException(R.string.usb_connection_failed)
                 }
             } finally {
                 connectWaiters.remove(deviceId)
             }
         }
 
-        error("USB 设备连接失败，请重新插拔设备后重试")
+        throw MediaOpenException(R.string.usb_connection_failed)
     }
 
     /** 已授权时经 USBMonitor.openDevice 取控制块。 */
@@ -940,7 +935,7 @@ class UsbCameraController @Inject constructor(
                 }
             }
         }
-        if (completed == null) error("Surface 布局超时，请重试")
+        if (completed == null) throw SurfaceOpenException(R.string.usb_surface_timeout)
     }
 
     /** 预览视图须实现 IAspectRatio。 */
@@ -957,10 +952,12 @@ class UsbCameraController @Inject constructor(
                 reason = "no previewSurfaceView",
                 paramSurfaceView = paramSurfaceView,
             )
-            error(if (mode == UsbCaptureMode.Push) "推流需要预览 Surface" else "Surface 未就绪")
+            throw SurfaceOpenException(
+                if (mode == UsbCaptureMode.Push) R.string.usb_surface_required else R.string.usb_surface_not_ready,
+            )
         }
         if (surfaceView !is IAspectRatio) {
-            error("预览 Surface 须为 AspectRatioSurfaceView")
+            throw SurfaceOpenException(R.string.usb_surface_invalid)
         }
         withContext(Dispatchers.Main.immediate) {
             awaitSurfaceHolderValid(surfaceView)
@@ -971,7 +968,7 @@ class UsbCameraController @Inject constructor(
                     reason = "holder.surface.isValid=false",
                     paramSurfaceView = paramSurfaceView,
                 )
-                error("Surface 未就绪")
+                throw SurfaceOpenException(R.string.usb_surface_not_ready)
             }
         }
         return surfaceView
@@ -1016,10 +1013,14 @@ class UsbCameraController @Inject constructor(
                 continuation.invokeOnCancellation { holder.removeCallback(callback) }
             }
         }
-        if (completed == null) error("Surface 未就绪")
+        if (completed == null) throw SurfaceOpenException(R.string.usb_surface_not_ready)
     }
 
+    private class SurfaceOpenException(messageRes: Int) : MediaOpenException(messageRes)
+
     private fun isSurfaceOrLayoutOpenError(error: Exception): Boolean {
+        if (error is SurfaceOpenException) return true
+        // 兼容底层库抛出的原始错误。应用自身的重试策略不依赖翻译。
         val message = error.message ?: return false
         return message.contains("Surface") || message.contains("布局超时")
     }
@@ -1093,7 +1094,7 @@ class UsbCameraController @Inject constructor(
             override fun onCancelDev(device: UsbDevice?) {
                 device?.deviceId?.let { id ->
                     connectWaiters.remove(id)?.completeExceptionally(
-                        IllegalStateException("USB 权限被拒绝"),
+                        MediaOpenException(R.string.usb_access_denied),
                     )
                 }
             }

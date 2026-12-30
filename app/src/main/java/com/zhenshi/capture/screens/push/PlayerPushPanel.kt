@@ -33,6 +33,7 @@ import com.zhenshi.capture.media.ConnectionState
 import com.zhenshi.capture.screens.components.EmptyHint
 import com.zhenshi.capture.screens.components.ExposedDropdownField
 import com.zhenshi.capture.screens.components.LocalAppSnackbar
+import com.zhenshi.capture.util.displayMessage
 import kotlinx.coroutines.launch
 
 @Composable
@@ -64,8 +65,9 @@ fun PlayerPushPanel(
         stringResource(R.string.push_bitrate_high),
     )
 
-    LaunchedEffect(userMessage) {
-        val message = userMessage ?: return@LaunchedEffect
+    val message = userMessage?.let { stringResource(it) }
+    LaunchedEffect(message) {
+        if (message == null) return@LaunchedEffect
         snackbar.showSnackbar(message)
         viewModel.consumeUserMessage()
     }
@@ -94,7 +96,7 @@ fun PlayerPushPanel(
     }
 
     val statusText = when (val connection = push.connection) {
-        is ConnectionState.Error -> connection.message
+        is ConnectionState.Error -> connection.displayMessage()
         ConnectionState.Connecting -> stringResource(R.string.player_connecting)
         ConnectionState.Ready -> {
             push.activeTargetName?.let { name ->

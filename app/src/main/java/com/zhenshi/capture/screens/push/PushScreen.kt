@@ -72,7 +72,7 @@ fun PushScreen(
             label = stringResource(R.string.push_target_url),
             placeholder = stringResource(R.string.push_target_url_hint),
             isError = state.error != null,
-            supportingText = state.error,
+            supportingText = state.error?.let { stringResource(it) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
             modifier = Modifier.padding(top = 8.dp),
         )

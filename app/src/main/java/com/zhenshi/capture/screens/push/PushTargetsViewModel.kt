@@ -1,7 +1,7 @@
 package com.zhenshi.capture.screens.push
 
-import android.app.Application
-import androidx.lifecycle.AndroidViewModel
+import androidx.annotation.StringRes
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.zhenshi.capture.R
 import com.zhenshi.capture.data.PushTarget
@@ -15,7 +15,6 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 data class PushTargetsUiState(
@@ -23,19 +22,18 @@ data class PushTargetsUiState(
     val editingId: String? = null,
     val nameInput: String = "",
     val urlInput: String = "",
-    val error: String? = null,
+    @param:StringRes val error: Int? = null,
 )
 
 @HiltViewModel
 class PushTargetsViewModel @Inject constructor(
-    application: Application,
     private val pushTargetStore: PushTargetStore,
-) : AndroidViewModel(application) {
+) : ViewModel() {
 
     private val editingId = MutableStateFlow<String?>(null)
     private val nameInput = MutableStateFlow("")
     private val urlInput = MutableStateFlow("")
-    private val error = MutableStateFlow<String?>(null)
+    private val error = MutableStateFlow<Int?>(null)
 
     val uiState: StateFlow<PushTargetsUiState> = combine(
         pushTargetStore.targets,
@@ -78,15 +76,14 @@ class PushTargetsViewModel @Inject constructor(
     }
 
     fun save() {
-        val app = getApplication<Application>()
         val name = validatePushTargetName(nameInput.value)
         if (name == null) {
-            error.value = app.getString(R.string.push_target_name_required)
+            error.value = R.string.push_target_name_required
             return
         }
         val url = validatePushTargetUrl(urlInput.value)
         if (url == null) {
-            error.value = app.getString(R.string.push_target_url_invalid)
+            error.value = R.string.push_target_url_invalid
             return
         }
         val target = editingId.value?.let { id ->

@@ -91,7 +91,7 @@ class DefaultPlaybackSession @Inject constructor(
                 source = source,
                 profile = profile,
                 connection = ConnectionState.Connecting,
-                userMessage = null,
+                fallbackProfile = null,
                 measuredLatencyMs = null,
             )
         }
@@ -99,7 +99,7 @@ class DefaultPlaybackSession @Inject constructor(
             when (source) {
                 is SignalSource.UsbDevice -> {
                     if (!UsbRuntimePermissions.allGranted(context)) {
-                        error(context.getString(R.string.usb_runtime_permission_denied))
+                        throw MediaOpenException(R.string.usb_runtime_permission_denied)
                     }
                     activeKind = Kind.Usb
                     activeUsbDeviceId = source.deviceId
@@ -110,15 +110,12 @@ class DefaultPlaybackSession @Inject constructor(
                         surfaceView = pendingSurfaceView,
                         mode = UsbCaptureMode.Preview,
                     )
-                    val userMessage = result.fallbackFrom?.let {
-                        context.getString(R.string.profile_fallback, result.profile.label)
-                    }
                     _state.update {
                         it.copy(
                             profile = result.profile,
                             connection = ConnectionState.Ready,
                             measuredLatencyMs = null,
-                            userMessage = userMessage,
+                            fallbackProfile = result.fallbackFrom?.let { result.profile },
                         )
                     }
                 }
@@ -130,7 +127,7 @@ class DefaultPlaybackSession @Inject constructor(
                     if (AppRuntimePermissions.urlRequiresLocalNetwork(networkUrl) &&
                         !AppRuntimePermissions.localNetworkGranted(context)
                     ) {
-                        error(context.getString(R.string.network_local_permission_denied))
+                        throw MediaOpenException(R.string.network_local_permission_denied)
                     }
                     activeKind = Kind.Network
                     activeUsbDeviceId = null
@@ -144,7 +141,8 @@ class DefaultPlaybackSession @Inject constructor(
             activeKind = Kind.None
             activeUsbDeviceId = null
             _state.update {
-                it.copy(connection = ConnectionState.Error(e.message ?: "打开失败"))
+                val timeout = if (source is SignalSource.UsbDevice) R.string.usb_preview_timeout else null
+                it.copy(connection = e.toOpenError(R.string.player_open_failed, timeout))
             }
         }
     }
@@ -287,14 +285,14 @@ class DefaultPlaybackSession @Inject constructor(
         _state.update {
             it.copy(
                 connection = ConnectionState.Connecting,
-                userMessage = null,
+                fallbackProfile = null,
             )
         }
         open(source, state.profile)
     }
 
     override fun consumeUserMessage() {
-        _state.update { it.copy(userMessage = null) }
+        _state.update { it.copy(fallbackProfile = null) }
     }
 
     override fun haltUsbPreviewFrames() {
@@ -330,7 +328,7 @@ class DefaultPlaybackSession @Inject constructor(
         activeUsbDeviceId = null
         _state.update {
             it.copy(
-                connection = ConnectionState.Error(context.getString(R.string.usb_device_missing)),
+                connection = ConnectionState.Error(R.string.usb_device_missing),
                 measuredLatencyMs = null,
             )
         }
@@ -345,7 +343,7 @@ class DefaultPlaybackSession @Inject constructor(
         stopLatencySampling()
         _state.update {
             it.copy(
-                connection = ConnectionState.Error(context.getString(R.string.usb_preview_interrupted)),
+                connection = ConnectionState.Error(R.string.usb_preview_interrupted),
                 measuredLatencyMs = null,
             )
         }

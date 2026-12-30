@@ -55,7 +55,7 @@ internal class PushAvPipeline(
         active.set(true)
         Log.i(
             TAG,
-            "pipeline started ${profile.label} videoBitrate=$videoBitrateBps " +
+            "pipeline started ${profile.label()} videoBitrate=$videoBitrateBps " +
                 "audio=${sampleRate}Hz/${channelCount}ch",
         )
     }
@@ -80,7 +80,7 @@ internal class PushAvPipeline(
         audioEncoder = null
         video.start()
         active.set(true)
-        Log.i(TAG, "pipeline started video-only ${profile.label}")
+        Log.i(TAG, "pipeline started video-only ${profile.label()}")
     }
 
     fun stop() {

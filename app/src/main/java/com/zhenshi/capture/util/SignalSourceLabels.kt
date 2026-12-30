@@ -1,10 +1,24 @@
 package com.zhenshi.capture.util
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import com.zhenshi.capture.R
+import com.zhenshi.capture.media.ConnectionState
 import com.zhenshi.capture.media.SignalSource
 import com.zhenshi.capture.media.SourceKeys
+import com.zhenshi.capture.media.VideoProfile
+
+@Composable
+fun VideoProfile.displayLabel(): String = label(stringResource(R.string.usb_profile_fps, fps))
+
+@Composable
+fun ConnectionState.Error.displayMessage(): String {
+    // 外部库可能只返回中文诊断，英文界面此时显示对应的本地化提示。
+    val english = LocalConfiguration.current.locales[0].language == "en"
+    return message?.takeUnless { english && it.any { c -> c in '\u4e00'..'\u9fff' } }
+        ?: stringResource(messageRes)
+}
 
 fun SignalSource.displayName(): String = when (this) {
     is SignalSource.UsbDevice -> name

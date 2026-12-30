@@ -15,13 +15,16 @@ class PushConnectionErrorMapperTest {
         R.string.push_error_connection_failed to "推流连接失败",
     )
 
-    private fun resolve(id: Int): String = strings.getValue(id)
+    private fun resolve(raw: String?): String {
+        val error = PushConnectionErrorMapper.toUserError(raw)
+        return error.message ?: strings.getValue(error.messageRes)
+    }
 
     @Test
     fun keepsChineseMessage() {
         assertEquals(
             "USB 推流打开失败",
-            PushConnectionErrorMapper.toUserMessage("USB 推流打开失败", ::resolve),
+            resolve("USB 推流打开失败"),
         )
     }
 
@@ -29,15 +32,15 @@ class PushConnectionErrorMapperTest {
     fun mapsAuthTimeoutRefused() {
         assertEquals(
             "推流鉴权失败",
-            PushConnectionErrorMapper.toUserMessage("Auth error", ::resolve),
+            resolve("Auth error"),
         )
         assertEquals(
             "推流连接超时",
-            PushConnectionErrorMapper.toUserMessage("Connection timeout", ::resolve),
+            resolve("Connection timeout"),
         )
         assertEquals(
             "推流服务器拒绝连接",
-            PushConnectionErrorMapper.toUserMessage("Connection refused", ::resolve),
+            resolve("Connection refused"),
         )
     }
 
@@ -45,11 +48,11 @@ class PushConnectionErrorMapperTest {
     fun mapsUnreachableAndReset() {
         assertEquals(
             "无法访问推流服务器",
-            PushConnectionErrorMapper.toUserMessage("Network is unreachable", ::resolve),
+            resolve("Network is unreachable"),
         )
         assertEquals(
             "推流连接已断开",
-            PushConnectionErrorMapper.toUserMessage("Connection reset by peer", ::resolve),
+            resolve("Connection reset by peer"),
         )
     }
 
@@ -57,15 +60,15 @@ class PushConnectionErrorMapperTest {
     fun unknownEnglishFallsBackToGeneric() {
         assertEquals(
             "推流连接失败",
-            PushConnectionErrorMapper.toUserMessage("weird library dump XYZ", ::resolve),
+            resolve("weird library dump XYZ"),
         )
         assertEquals(
             "推流连接失败",
-            PushConnectionErrorMapper.toUserMessage(null, ::resolve),
+            resolve(null),
         )
         assertEquals(
             "推流连接失败",
-            PushConnectionErrorMapper.toUserMessage("  ", ::resolve),
+            resolve("  "),
         )
     }
 }

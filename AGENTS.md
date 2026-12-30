@@ -6,7 +6,7 @@
 
 ## 1. 项目介绍
 
-**视频采集**（`com.zhenshi.capture`）是一款 Android 单路全屏采集/播放 App，界面文案全中文。
+**camplayer**（`com.zhenshi.capture`）是一款 Android 单路全屏采集/播放 App，界面文案随系统切换简体中文和英文。
 
 | 项 | 说明 |
 |----|------|
@@ -153,7 +153,7 @@ Preview / Push 均为 `RenderMode.NORMAL`，开关推流无需 OPENGL Surface �
 
 - USB 预览禁止编码→解码环；禁止预览帧回调（仅 Push 开 NV21）。
 - 网络观看禁止二次处理；直播小缓冲 + 丢旧帧。
-- 推流必须 Foreground Service + 中文通知。
+- 推流必须 Foreground Service + 随系统语言显示的通知。
 - 参数 UI 禁止自由输入宽高/帧率/码率。
 
 ### 5.4 依赖选型
@@ -169,7 +169,7 @@ Preview / Push 均为 `RenderMode.NORMAL`，开关推流无需 OPENGL Surface �
 
 ### 5.5 UI 与文案
 
-- 文案：`strings.xml` 简体中文。
+- 文案维护在 `values/strings.xml`（默认简体中文）与 `values-en/strings.xml`（英文）。应用名固定为小写 `camplayer`。需要跨配置变更保留的应用提示使用资源 ID，在显示时解析。
 - 默认界面只保留必要操作：设备页「打开画面」，参数折叠在「画面设置」，VID/PID 按需查看；网络地址帮助和延迟说明按需展开，勿恢复重复副标题或开发术语。
 - 推流面板使用「开始推流 / 取消连接 / 停止推流」按钮；handoff 期间显示处理中并禁用操作。错误文案完整展示；网络播放支持重试，USB 错误经原离开流程返回设备。
 - 主题：`ZhenShiTheme` 固定暗色 + 品牌绿，不跟系统浅色/壁纸取色。

@@ -1,6 +1,7 @@
 package com.zhenshi.capture.screens.network
 
 import android.app.Application
+import androidx.annotation.StringRes
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.zhenshi.capture.R
@@ -18,7 +19,7 @@ import kotlinx.coroutines.flow.stateIn
 data class NetworkUiState(
     val url: String = "",
     val history: List<String> = emptyList(),
-    val error: String? = null,
+    @param:StringRes val error: Int? = null,
 )
 
 @HiltViewModel
@@ -28,7 +29,7 @@ class NetworkViewModel @Inject constructor(
 ) : AndroidViewModel(application) {
 
     private val url = MutableStateFlow("")
-    private val error = MutableStateFlow<String?>(null)
+    private val error = MutableStateFlow<Int?>(null)
 
     val uiState: StateFlow<NetworkUiState> = combine(
         url,
@@ -46,14 +47,14 @@ class NetworkViewModel @Inject constructor(
     fun confirmPlay(): String? {
         val raw = url.value.trim()
         if (parseNetworkSource(raw) == null) {
-            error.value = getApplication<Application>().getString(R.string.network_invalid_url)
+            error.value = R.string.network_invalid_url
             return null
         }
         val app = getApplication<Application>()
         if (AppRuntimePermissions.urlRequiresLocalNetwork(raw) &&
             !AppRuntimePermissions.localNetworkGranted(app)
         ) {
-            error.value = app.getString(R.string.network_local_permission_denied)
+            error.value = R.string.network_local_permission_denied
             return null
         }
         return raw

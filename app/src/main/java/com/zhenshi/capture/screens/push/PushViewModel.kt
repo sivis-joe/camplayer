@@ -44,8 +44,8 @@ class PushViewModel @Inject constructor(
     private val pushTargetStore: PushTargetStore,
 ) : AndroidViewModel(application) {
 
-    private val _userMessage = MutableStateFlow<String?>(null)
-    val userMessage: StateFlow<String?> = _userMessage.asStateFlow()
+    private val _userMessage = MutableStateFlow<Int?>(null)
+    val userMessage: StateFlow<Int?> = _userMessage.asStateFlow()
 
     private val pushOperationMutex = Mutex()
     private val _pushHandoffBusy = MutableStateFlow(false)
@@ -86,7 +86,7 @@ class PushViewModel @Inject constructor(
                 if (!handoff.previewSuspended) return@collect
                 Log.w(TAG, "USB lost during push deviceId=$deviceId, abort transport")
                 pushController.abortWithError(
-                    getApplication<Application>().getString(R.string.push_error_usb_disconnected),
+                    ConnectionState.Error(R.string.push_error_usb_disconnected),
                 )
             }
         }
@@ -113,8 +113,7 @@ class PushViewModel @Inject constructor(
                 try {
                     val target = playerPushUiState.value.selectedTarget
                     if (target == null) {
-                        _userMessage.value = getApplication<Application>()
-                            .getString(R.string.push_error_no_target)
+                        _userMessage.value = R.string.push_error_no_target
                         return@withLock
                     }
 
@@ -169,8 +168,7 @@ class PushViewModel @Inject constructor(
         ) {
             return
         }
-        _userMessage.value =
-            getApplication<Application>().getString(R.string.push_stopped_app_background)
+        _userMessage.value = R.string.push_stopped_app_background
         viewModelScope.launch {
             stopPush(resumePreview = false)
         }

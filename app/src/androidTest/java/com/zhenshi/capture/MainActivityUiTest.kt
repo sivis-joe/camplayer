@@ -1,5 +1,6 @@
 package com.zhenshi.capture
 
+import androidx.annotation.StringRes
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -27,6 +28,8 @@ class MainActivityUiTest {
     @get:Rule(order = 1)
     val composeRule = createAndroidComposeRule<MainActivity>()
 
+    private fun text(@StringRes id: Int) = composeRule.activity.getString(id)
+
     @Before
     fun setUp() {
         hiltRule.inject()
@@ -34,34 +37,35 @@ class MainActivityUiTest {
 
     @Test
     fun startDestination_isUsbDevices() {
-        composeRule.onNodeWithContentDescription("设备").assertIsDisplayed()
-        composeRule.onNodeWithText("刷新").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription(text(R.string.cd_nav_devices)).assertIsDisplayed()
+        composeRule.onNodeWithText(text(R.string.usb_refresh)).assertIsDisplayed()
     }
 
     @Test
     fun bottomNav_switchesToNetworkTab() {
-        composeRule.onNodeWithContentDescription("网络").performClick()
-        composeRule.onNodeWithText("开始观看").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription(text(R.string.cd_nav_network)).performClick()
+        composeRule.onNodeWithText(text(R.string.network_play)).assertIsDisplayed()
     }
 
     @Test
     fun bottomNav_switchesToPushTab() {
-        composeRule.onNodeWithContentDescription("推流").performClick()
-        composeRule.onNodeWithText("添加").assertIsDisplayed()
-        composeRule.onNodeWithText("添加推流地址").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription(text(R.string.cd_nav_push)).performClick()
+        composeRule.onNodeWithText(text(R.string.push_target_add_action)).assertIsDisplayed()
+        composeRule.onNodeWithText(text(R.string.push_target_add)).assertIsDisplayed()
     }
 
     @Test
     fun bottomNav_switchesToSettingsTab() {
-        composeRule.onNodeWithContentDescription("设置").performClick()
-        composeRule.onNodeWithText("关于").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription(text(R.string.cd_nav_settings)).performClick()
+        composeRule.onNodeWithText(text(R.string.settings_about)).assertIsDisplayed()
+        composeRule.onNodeWithText("camplayer").assertIsDisplayed()
     }
 
     @Test
     fun bottomNav_returnsToUsbFromNetwork() {
-        composeRule.onNodeWithContentDescription("网络").performClick()
-        composeRule.onNodeWithText("开始观看").assertIsDisplayed()
-        composeRule.onNodeWithContentDescription("设备").performClick()
-        composeRule.onNodeWithText("刷新").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription(text(R.string.cd_nav_network)).performClick()
+        composeRule.onNodeWithText(text(R.string.network_play)).assertIsDisplayed()
+        composeRule.onNodeWithContentDescription(text(R.string.cd_nav_devices)).performClick()
+        composeRule.onNodeWithText(text(R.string.usb_refresh)).assertIsDisplayed()
     }
 }

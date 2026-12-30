@@ -12,6 +12,7 @@ import androidx.media3.exoplayer.rtsp.RtspMediaSource
 import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.exoplayer.source.ProgressiveMediaSource
 import com.zhenshi.capture.R
+import com.zhenshi.capture.media.MediaOpenException
 import com.zhenshi.capture.media.SignalSource
 import com.zhenshi.capture.util.LatencySampler
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -44,7 +45,7 @@ class NetworkStreamPlayer @Inject constructor(
         val mediaSource = when (source) {
             is SignalSource.RtmpUrl -> rtmpSource(source.url)
             is SignalSource.RtspUrl -> rtspSource(source.url)
-            else -> error("不支持的网络源")
+            else -> throw MediaOpenException(R.string.network_source_unsupported)
         }
         exo.setMediaSource(mediaSource)
         exo.prepare()

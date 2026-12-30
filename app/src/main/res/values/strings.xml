@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">视频采集</string>
+    <string name="app_name" translatable="false">camplayer</string>
     <string name="nav_devices">设备</string>
     <string name="nav_network">网络</string>
     <string name="nav_push">推流</string>
@@ -34,6 +34,21 @@
     <string name="usb_probing_profiles">正在识别设备…</string>
     <string name="usb_profiles_pending">暂未识别画面设置，可直接打开</string>
     <string name="usb_probe_profiles">重新识别</string>
+    <string name="usb_open_failed">USB 打开失败</string>
+    <string name="usb_disconnected">设备已断开</string>
+    <string name="usb_access_required">需要 USB 访问权限</string>
+    <string name="usb_access_denied">USB 权限被拒绝</string>
+    <string name="usb_push_timeout">USB 推流启动超时，请重新插拔设备后重试</string>
+    <string name="usb_preview_timeout">USB 预览启动超时，请重新插拔设备后重试</string>
+    <string name="usb_push_failed">USB 推流启动失败</string>
+    <string name="usb_preview_failed">USB 预览启动失败</string>
+    <string name="usb_open_cancelled">USB 开流已取消</string>
+    <string name="usb_connection_failed">USB 设备连接失败，请重新插拔设备后重试</string>
+    <string name="usb_monitor_not_ready">USB 监控未就绪</string>
+    <string name="usb_surface_timeout">Surface 布局超时，请重试</string>
+    <string name="usb_surface_required">推流需要预览 Surface</string>
+    <string name="usb_surface_not_ready">Surface 未就绪</string>
+    <string name="usb_surface_invalid">预览 Surface 须为 AspectRatioSurfaceView</string>
 
     <string name="network_title">网络</string>
     <string name="network_url_label">播放地址</string>
@@ -44,6 +59,7 @@
     <string name="network_empty_history">还没有播放记录</string>
     <string name="network_play">开始观看</string>
     <string name="network_invalid_url">请使用 RTMP 或 RTSP 播放地址</string>
+    <string name="network_source_unsupported">不支持的网络源</string>
 
     <string name="push_title">推流</string>
     <string name="push_targets_title">推流</string>
@@ -81,6 +97,7 @@
     <string name="push_error_network_forward">目前仅支持 USB 设备推流</string>
     <string name="push_error_no_source">请先打开设备画面</string>
     <string name="push_error_encode_start">无法开始推流，请重试</string>
+    <string name="push_encoder_not_ready">推流编码管道未就绪</string>
     <string name="push_error_auth">验证失败，请检查推流地址和密钥</string>
     <string name="push_error_usb_open">无法打开设备，请重新连接</string>
     <string name="push_error_usb_disconnected">设备已断开，推流已停止</string>
@@ -91,12 +108,13 @@
     <string name="push_error_connection_lost">连接已断开，请重新推流</string>
     <string name="push_running">推流中</string>
     <string name="push_running_named">推流中：%1$s</string>
-    <string name="push_notification_title">视频采集正在推流</string>
+    <string name="push_notification_title">%1$s 正在推流</string>
     <string name="push_notification_text">点击返回应用</string>
     <string name="push_notification_permission">请允许通知，以显示推流状态</string>
 
     <string name="player_connecting">正在连接…</string>
     <string name="player_error">播放失败</string>
+    <string name="player_open_failed">打开失败</string>
     <string name="player_retry">重试</string>
     <string name="player_return_devices">返回设备</string>
     <string name="cd_rotate_screen">切换横竖屏</string>

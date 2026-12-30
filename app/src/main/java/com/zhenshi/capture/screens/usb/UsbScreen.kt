@@ -53,6 +53,7 @@ import com.zhenshi.capture.screens.components.ScreenHeader
 import com.zhenshi.capture.screens.components.SectionLabel
 import com.zhenshi.capture.screens.components.TabScreenLayout
 import com.zhenshi.capture.util.UsbRuntimePermissions
+import com.zhenshi.capture.util.displayLabel
 import com.zhenshi.capture.util.formatHistoryLabel
 import com.zhenshi.capture.util.matchesUsb
 import kotlinx.coroutines.launch
@@ -359,7 +360,7 @@ private fun UsbVideoSettingsPanel(
                 text = if (profiles.isEmpty()) {
                     stringResource(R.string.usb_default_settings)
                 } else {
-                    selectedProfile.label
+                    selectedProfile.displayLabel()
                 },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,

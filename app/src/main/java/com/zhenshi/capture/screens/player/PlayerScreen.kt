@@ -72,6 +72,8 @@ import com.zhenshi.capture.screens.components.AspectRatioVideoBox
 import com.zhenshi.capture.screens.components.LocalAppSnackbar
 import com.zhenshi.capture.screens.push.PlayerPushPanel
 import com.zhenshi.capture.screens.push.PushViewModel
+import com.zhenshi.capture.util.displayLabel
+import com.zhenshi.capture.util.displayMessage
 import com.zhenshi.capture.util.displayName
 import com.zhenshi.capture.util.enterImmersiveLandscape
 import com.zhenshi.capture.util.restoreDarkSystemBars
@@ -119,9 +121,12 @@ fun PlayerScreen(
         viewModel.start(sourceKey, profileKey)
     }
 
-    LaunchedEffect(state.userMessage) {
-        val message = state.userMessage ?: return@LaunchedEffect
-        snackbar.showSnackbar(message)
+    val fallbackMessage = state.fallbackProfile?.let {
+        stringResource(R.string.profile_fallback, it.displayLabel())
+    }
+    LaunchedEffect(fallbackMessage) {
+        if (fallbackMessage == null) return@LaunchedEffect
+        snackbar.showSnackbar(fallbackMessage)
         viewModel.consumeUserMessage()
     }
 
@@ -275,7 +280,7 @@ fun PlayerScreen(
         }
 
         val isUsb = state.source is SignalSource.UsbDevice
-        val errorText = (state.connection as? ConnectionState.Error)?.message
+        val errorText = (state.connection as? ConnectionState.Error)?.displayMessage()
             ?: networkError?.takeIf { !isUsb }?.let { stringResource(R.string.player_error) }
         if (errorText != null) {
             Column(
@@ -352,7 +357,7 @@ fun PlayerScreen(
                     )
                     profile?.let {
                         Text(
-                            text = it.label,
+                            text = it.displayLabel(),
                             color = Color.White.copy(alpha = 0.65f),
                             style = MaterialTheme.typography.bodySmall,
                             maxLines = 1,

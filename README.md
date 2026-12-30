@@ -1,4 +1,6 @@
-## 视频画面采集播放器
+# camplayer
+
+应用名称固定为 `camplayer`。界面、无障碍说明、错误提示和推流通知跟随 Android 系统语言自动切换。英文环境使用英文，中文环境使用简体中文，未匹配到英文资源时沿用原版简体中文。无需在应用内设置。设备名称、历史地址和用户填写的名称保持原样。
 
 Android客户端：USB 采集卡/UVC 低延迟预览（可听 UAC 设备麦），RTMP/RTSP 网络观看，USB 画面 RTMP 推流。界面为固定暗色扁平紧凑风格；底栏为「设备 / 网络 / 推流 / 设置」，设备页为首页。
 
@@ -20,6 +22,8 @@ Android客户端：USB 采集卡/UVC 低延迟预览（可听 UAC 设备麦）�
 - 局域网观看/推流更稳定；公网延迟视网络而定。
 
 ## 开发
+
+Windows 上建议放在纯英文路径。使用 JDK 17、Android SDK Platform 37.0、NDK 28.2.13676358 和 CMake 3.22.1。项目自带 Gradle Wrapper，命令行可直接构建。中文和英文文案分别在 `app/src/main/res/values/strings.xml` 和 `app/src/main/res/values-en/strings.xml`，新增文案时保持参数编号与类型一致。
 
 ```powershell
 # Debug

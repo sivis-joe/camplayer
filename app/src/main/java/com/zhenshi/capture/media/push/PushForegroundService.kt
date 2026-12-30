@@ -37,7 +37,7 @@ class PushForegroundService : Service() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle(getString(R.string.push_notification_title))
+            .setContentTitle(getString(R.string.push_notification_title, getString(R.string.app_name)))
             .setContentText(getString(R.string.push_notification_text))
             .setSmallIcon(R.drawable.ic_notification)
             .setContentIntent(launch)
