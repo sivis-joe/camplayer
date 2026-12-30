@@ -4,7 +4,7 @@
 
 camplayer 是一款 Android 客户端，支持 USB 采集预览、网络观看和 USB 画面 RTMP 推流。
 
-应用会跟随 Android 系统语言自动切换。中文系统使用简体中文，英文系统使用英文。两种语言下应用名称都为 \x60camplayer\x60。
+应用会跟随 Android 系统语言自动切换。中文系统使用简体中文，英文系统使用英文。两种语言下应用名称都为 `camplayer`。
 
 ## 下载
 
@@ -34,7 +34,7 @@ APK 支持 Android 7.0 及以上版本。使用 USB 采集还需要手机支持 
 
 ### 网络观看
 
-打开「网络」页面，输入 \x60rtmp://\x60 或 \x60rtsp://\x60 播放地址，然后点击「开始观看」。
+打开「网络」页面，输入 `rtmp://` 或 `rtsp://` 播放地址，然后点击「开始观看」。
 
 ### RTMP 推流
 
@@ -55,13 +55,13 @@ APK 支持 Android 7.0 及以上版本。使用 USB 采集还需要手机支持 
 
 Windows 上建议将项目放在只包含英文字符的路径中。
 
-\x60\x60\x60powershell
+```powershell
 .\gradlew.bat :app:testDebugUnitTest
 .\gradlew.bat :app:assembleDebug
 .\gradlew.bat :app:assembleRelease
-\x60\x60\x60
+```
 
-默认中文文案位于 \x60app/src/main/res/values/strings.xml\x60。英文文案位于 \x60app/src/main/res/values-en/strings.xml\x60。新增文案时请保持格式参数编号一致。
+默认中文文案位于 `app/src/main/res/values/strings.xml`。英文文案位于 `app/src/main/res/values-en/strings.xml`。新增文案时请保持格式参数编号一致。
 
 ## 项目说明
 

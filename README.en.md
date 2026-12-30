@@ -4,7 +4,7 @@
 
 camplayer is an Android client for low-latency USB capture preview, network playback, and USB camera RTMP streaming.
 
-The app follows the Android system language automatically. Simplified Chinese is used on Chinese systems and English is used on English systems. The app name is \x60camplayer\x60 in both languages.
+The app follows the Android system language automatically. Simplified Chinese is used on Chinese systems and English is used on English systems. The app name is `camplayer` in both languages.
 
 ## Download
 
@@ -34,7 +34,7 @@ Open Video settings when you need to select a resolution and frame rate. The dev
 
 ### Network playback
 
-Open the Network tab, enter an \x60rtmp://\x60 or \x60rtsp://\x60 playback URL, then tap Play.
+Open the Network tab, enter an `rtmp://` or `rtsp://` playback URL, then tap Play.
 
 ### RTMP streaming
 
@@ -55,13 +55,13 @@ Use JDK 17, Android SDK Platform 37.0, NDK 28.2.13676358, and CMake 3.22.1.
 
 Windows builds work best from a path that contains only English characters.
 
-\x60\x60\x60powershell
+```powershell
 .\gradlew.bat :app:testDebugUnitTest
 .\gradlew.bat :app:assembleDebug
 .\gradlew.bat :app:assembleRelease
-\x60\x60\x60
+```
 
-The default Chinese strings are in \x60app/src/main/res/values/strings.xml\x60. English strings are in \x60app/src/main/res/values-en/strings.xml\x60. Keep format arguments aligned when adding a string.
+The default Chinese strings are in `app/src/main/res/values/strings.xml`. English strings are in `app/src/main/res/values-en/strings.xml`. Keep format arguments aligned when adding a string.
 
 ## Project status
 
